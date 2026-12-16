@@ -77,3 +77,18 @@
 .project-update-form .field textarea{min-height:85px}
 @media(max-width:760px){.projects-grid{grid-template-columns:1fr}.project-cover{height:190px}.project-manage-head{align-items:flex-start;flex-direction:column}.project-update-fields{grid-template-columns:1fr}}
 @media(min-width:761px) and (max-width:1050px){.projects-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Content engagement: likes and views */
+.engagement-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.engagement-like,.engagement-views{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px}
+.engagement-like{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);font:inherit;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.engagement-like:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.engagement-like:disabled{cursor:default;opacity:.9}
+.engagement-like.is-liked{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface2))}
+.engagement-heart{font-size:14px;line-height:1}
+.engagement-like.is-liked .engagement-heart{color:var(--accent)}
+.engagement-views{white-space:nowrap}
+.engagement-eye{font-size:15px;line-height:1}
+.engagement-detail{margin:14px 0 20px;padding:12px 0;border-top:0;border-bottom:1px solid var(--line)}
+.engagement-like-count,.engagement-view-count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.project-content>.engagement-bar,.news-content>.engagement-bar{margin-top:14px}
