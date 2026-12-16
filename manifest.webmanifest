@@ -1,0 +1,13 @@
+{
+  "name": "DarkKnight Studio",
+  "short_name": "DarkKnight",
+  "description": "وب‌سایت رسمی دارکنایت استودیو",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f7",
+  "theme_color": "#f7f8f7",
+  "icons": [{"src":"./assets/dk-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
