@@ -5,7 +5,7 @@ const SUPABASE_KEY='sb_publishable_oCm-RjwuJvN2fEmLITk9BQ_LCMb3pIt';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const BASE=location.pathname.startsWith('/Darkknight_studio')?'/Darkknight_studio':'';
 const $=s=>document.querySelector(s), app=$('#app');
-let user=null,admin=false,settings=null,newsCache=[],toastTimer=null,authReadyPromise=Promise.resolve(),authReturnTo='/profile';
+let user=null,admin=false,settings=null,newsCache=[],toastTimer=null,authReadyPromise=Promise.resolve(),authReturnTo='/profile',cardViewObserver=null;
 const fa=new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -61,16 +61,18 @@ function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setIt
 function pathNow(){let p=location.pathname;if(BASE&&p.startsWith(BASE))p=p.slice(BASE.length)||'/';if(!p.startsWith('/'))p='/'+p;return decodeURIComponent(p.replace(/\/$/,'')||'/')}
 function shellTitle(title,desc,eyebrow='DARKKNIGHT STUDIO'){return '<header class="page-head"><span class="eyebrow">'+esc(eyebrow)+'</span><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></header>'}
 function empty(text){return '<div class="empty-state">'+esc(text)+'</div>'}
-function newsCard(n,stats={}){const p='/news/'+(n.slug||n.id);return '<article class="news-card">'+(n.cover_url?'<img class="news-cover" src="'+esc(n.cover_url)+'" alt="'+esc(n.title)+'" loading="lazy">':'<div class="news-cover placeholder">DK</div>')+'<div class="news-content"><div class="news-meta"><span>اخبار استودیو</span><time>'+date(n.published_at||n.created_at)+'</time></div><h3>'+esc(n.title)+'</h3><p>'+renderInline(n.excerpt||String(n.body||'').slice(0,140))+'</p>'+link(p,'ادامه خبر ←','news-read')+engagementBar('news',n.id,stats)+'</div></article>'}
+function newsCard(n,stats={}){const p='/news/'+(n.slug||n.id);return '<article class="news-card" data-content-card data-content-type="news" data-content-id="'+n.id+'">'+(n.cover_url?'<img class="news-cover" src="'+esc(n.cover_url)+'" alt="'+esc(n.title)+'" loading="lazy">':'<div class="news-cover placeholder">DK</div>')+'<div class="news-content"><div class="news-meta"><span>اخبار استودیو</span><time>'+date(n.published_at||n.created_at)+'</time></div><h3>'+esc(n.title)+'</h3><p>'+renderInline(n.excerpt||String(n.body||'').slice(0,140))+'</p>'+link(p,'ادامه خبر ←','news-read')+engagementBar('news',n.id,stats)+'</div></article>'}
 async function loadNews(limit=30){const r=await db.from('dk_news').select('id,title,excerpt,body,cover_url,slug,is_published,published_at,created_at').eq('is_published',true).order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(limit);if(r.error)throw r.error;newsCache=r.data||[];return newsCache}
 
 const guestViews=new Set();
+const guestLikes=new Set();
 const engagementNumber=value=>new Intl.NumberFormat('fa-IR').format(Number(value||0));
 async function loadEngagement(type,ids){
  const result={};if(!ids?.length)return result;
  const metrics=await db.from('dk_content_metrics').select('content_id,views_count,likes_count').eq('content_type',type).in('content_id',ids);
  if(metrics.error)throw metrics.error;
  for(const row of metrics.data||[])result[row.content_id]={views_count:row.views_count,likes_count:row.likes_count,liked:false};
+ if(!user){for(const id of ids)result[id]={...(result[id]||{}),liked:guestLikes.has(type+':'+id)}}
  if(user){
   const actions=await db.from('dk_content_actions').select('content_id').eq('content_type',type).eq('action_type','like').eq('user_id',user.id).in('content_id',ids);
   if(actions.error)throw actions.error;
@@ -80,7 +82,7 @@ async function loadEngagement(type,ids){
 }
 function engagementBar(type,id,stats={},placement='card'){
  const liked=!!stats.liked;
- return '<div class="engagement-bar '+(placement==='detail'?'engagement-detail':'')+'" data-engagement="'+type+':'+id+'"><button type="button" class="engagement-like'+(liked?' is-liked':'')+'" data-engage="like" data-content-type="'+type+'" data-content-id="'+id+'" aria-pressed="'+(liked?'true':'false')+'" '+(liked?'disabled':'')+'><span class="engagement-heart">♥</span><span class="engagement-like-count">'+engagementNumber(stats.likes_count)+'</span><span>لایک</span></button><span class="engagement-views"><span class="engagement-eye">◉</span><span class="engagement-view-count">'+engagementNumber(stats.views_count)+'</span><span>بازدید</span></span></div>';
+ return '<div class="engagement-bar '+(placement==='detail'?'engagement-detail':'')+'" data-engagement="'+type+':'+id+'"><button type="button" class="engagement-like'+(liked?' is-liked':'')+'" data-engage="like" data-content-type="'+type+'" data-content-id="'+id+'" aria-pressed="'+(liked?'true':'false')+'"><span class="engagement-heart">♥</span><span class="engagement-like-count">'+engagementNumber(stats.likes_count)+'</span><span>لایک</span></button><span class="engagement-views"><span class="engagement-eye">◉</span><span class="engagement-view-count">'+engagementNumber(stats.views_count)+'</span><span>بازدید</span></span></div>';
 }
 async function recordContentView(type,id){
  const key=type+':'+id;
@@ -89,6 +91,39 @@ async function recordContentView(type,id){
  const response=await db.rpc('dk_engage_content',{p_content_type:type,p_content_id:id,p_action:'view'});
  if(response.error){if(!user)guestViews.delete(key);throw response.error}
  return (await loadEngagement(type,[id]))[id]||{views_count:response.data?.[0]?.views_count||0,likes_count:response.data?.[0]?.likes_count||0,liked:false};
+}
+function updateEngagementDisplay(type,id,stats={},likedState){
+ document.querySelectorAll('[data-engagement="'+type+':'+id+'"]').forEach(host=>{
+  const likes=host.querySelector('.engagement-like-count');if(likes)likes.textContent=engagementNumber(stats.likes_count);
+  const views=host.querySelector('.engagement-view-count');if(views)views.textContent=engagementNumber(stats.views_count);
+  if(typeof likedState==='boolean'){
+   const button=host.querySelector('[data-engage="like"]');
+   if(button){button.disabled=false;button.classList.toggle('is-liked',likedState);button.setAttribute('aria-pressed',likedState?'true':'false')}
+  }
+ });
+}
+function observeContentCards(){
+ if(cardViewObserver)cardViewObserver.disconnect();
+ const cards=document.querySelectorAll('[data-content-card]');
+ if(!cards.length||!('IntersectionObserver' in window))return;
+ cardViewObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   const card=entry.target;
+   if(entry.isIntersecting&&entry.intersectionRatio>=0.6){
+    if(card.dataset.viewTimer)continue;
+    card.dataset.viewTimer=String(setTimeout(async()=>{
+     delete card.dataset.viewTimer;
+     if(!card.isConnected)return;
+     const type=card.dataset.contentType,id=card.dataset.contentId;
+     try{const stats=await recordContentView(type,id);updateEngagementDisplay(type,id,stats)}
+     catch(err){console.warn('content view',err)}
+    },1000));
+   }else if(card.dataset.viewTimer){
+    clearTimeout(Number(card.dataset.viewTimer));delete card.dataset.viewTimer;
+   }
+  }
+ },{threshold:[0,0.6,0.8]});
+ cards.forEach(card=>cardViewObserver.observe(card));
 }
 
 function projectStatusLabel(status){return ({soon:'بزودی',active:'فعال',inactive:'غیرفعال'}[status]||status)}
@@ -106,7 +141,7 @@ async function loadProjects(limit=100,includeHidden=false){
 function projectCard(project,latest,stats={}){
  const cover=safeHttpUrl(project.cover_url);
  const last=latest?'<div class="project-last-update"><span>آخرین آپدیت</span><strong>ورژن '+esc(latest.version)+'</strong><time>'+date(latest.created_at)+'</time></div>':'<div class="project-last-update"><span>آخرین آپدیت</span><strong>ورژن '+esc(project.version||'1.0.0')+'</strong><time>هنوز آپدیتی ثبت نشده</time></div>';
- return '<article class="project-card">'+(cover?'<img class="project-cover" src="'+esc(cover)+'" alt="'+esc(project.title)+'" loading="lazy">':'<div class="project-cover project-cover-placeholder"><span>DK</span><small>'+projectCategoryLabel(project.category)+'</small></div>')+'<div class="project-content"><div class="project-badges"><span class="project-pill category">'+projectCategoryLabel(project.category)+'</span><span class="project-pill status-'+esc(project.status)+'">'+projectStatusLabel(project.status)+'</span></div><h3>'+esc(project.title)+'</h3><div class="project-description rich-content">'+renderRichText(project.description||'توضیحی برای این پروژه ثبت نشده است.')+'</div><div class="project-version">ورژن فعلی: <b>'+esc(project.version||'1.0.0')+'</b></div>'+last+link('/projects/'+project.id,'مشاهده پروژه و تاریخچه آپدیت‌ها ←','project-read')+engagementBar('project',project.id,stats)+'</div></article>';
+ return '<article class="project-card" data-content-card data-content-type="project" data-content-id="'+project.id+'">'+(cover?'<img class="project-cover" src="'+esc(cover)+'" alt="'+esc(project.title)+'" loading="lazy">':'<div class="project-cover project-cover-placeholder"><span>DK</span><small>'+projectCategoryLabel(project.category)+'</small></div>')+'<div class="project-content"><div class="project-badges"><span class="project-pill category">'+projectCategoryLabel(project.category)+'</span><span class="project-pill status-'+esc(project.status)+'">'+projectStatusLabel(project.status)+'</span></div><h3>'+esc(project.title)+'</h3><div class="project-description rich-content">'+renderRichText(project.description||'توضیحی برای این پروژه ثبت نشده است.')+'</div><div class="project-version">ورژن فعلی: <b>'+esc(project.version||'1.0.0')+'</b></div>'+last+link('/projects/'+project.id,'مشاهده پروژه و تاریخچه آپدیت‌ها ←','project-read')+engagementBar('project',project.id,stats)+'</div></article>';
 }
 function updateBody(update){
  if(update.content_format==='code')return '<pre class="rich-code"><code>'+esc(update.description||'')+'</code></pre>';
@@ -188,7 +223,7 @@ function drawAnnouncement(){
 }
 function drawMaintenance(){const host=$('#maintenance-host');if(!settings?.maintenance_enabled||admin){host.innerHTML='';return}host.innerHTML='<div class="maintenance"><div class="maintenance-card"><span class="eyebrow">DARKKNIGHT STUDIO</span><h2>در حال تعمیرات</h2><p>'+esc(settings?.maintenance_message||'سایت در حال به‌روزرسانی است. لطفاً بعداً مراجعه کنید.')+'</p></div></div>'}
 async function refreshAuth(){const r=await db.auth.getSession();user=r.data.session?.user||null;admin=false;if(user){const a=await db.from('dk_site_admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!a.data}$('#account-link').textContent=user?'حساب من':'ورود';$('#account-link').href=routeUrl(user?'/profile':'/auth');$('#owner-menu-link').hidden=!admin;getSettings().then(()=>{drawAnnouncement();drawMaintenance()}).catch(err=>console.warn('settings init',err))}
-function bindPage(){const authForm=$('#auth-form');if(authForm){
+function bindPage(){observeContentCards();const authForm=$('#auth-form');if(authForm){
  const currentMode=()=>authForm.dataset.mode==='signup'?'signup':'login';
  const switchButton=$('#auth-switch');
  switchButton.onclick=()=>{
@@ -235,18 +270,24 @@ setInterval(async()=>{await getSettings();drawAnnouncement();drawMaintenance()},
  const like=e.target.closest('[data-engage="like"]');
  if(like){
   e.preventDefault();if(like.disabled||like.dataset.busy==='1')return;
+  const type=like.dataset.contentType,id=like.dataset.contentId,key=type+':'+id;
+  const wasLiked=like.getAttribute('aria-pressed')==='true';
+  const action=wasLiked?'unlike':'like';
   like.dataset.busy='1';like.disabled=true;
-  const type=like.dataset.contentType,id=like.dataset.contentId;
-  const response=await db.rpc('dk_engage_content',{p_content_type:type,p_content_id:id,p_action:'like'});
-  like.dataset.busy='0';
-  if(response.error){like.disabled=false;toast('ثبت لایک ناموفق بود',response.error.message||'دوباره تلاش کن.','error');return}
-  const row=Array.isArray(response.data)?response.data[0]:response.data;
-  document.querySelectorAll('[data-engagement="'+type+':'+id+'"]').forEach(host=>{
-   const count=host.querySelector('.engagement-like-count');if(count)count.textContent=engagementNumber(row?.likes_count);
-   const views=host.querySelector('.engagement-view-count');if(views)views.textContent=engagementNumber(row?.views_count);
-   const button=host.querySelector('[data-engage="like"]');if(button){button.disabled=true;button.classList.add('is-liked');button.setAttribute('aria-pressed','true')}
-  });
-  toast(row?.accepted?'لایک ثبت شد':'این محتوا را قبلاً لایک کرده‌ای',row?.accepted?'ممنون از نظرت!':'برای هر حساب فقط یک لایک ثبت می‌شود.',row?.accepted?'success':'info');
+  try{
+   if(!user&&action==='like'&&!guestViews.has(key)){
+    const viewed=await recordContentView(type,id);
+    updateEngagementDisplay(type,id,viewed);
+   }
+   const response=await db.rpc('dk_engage_content',{p_content_type:type,p_content_id:id,p_action:action});
+   if(response.error)throw response.error;
+   const row=Array.isArray(response.data)?response.data[0]:response.data;
+   if(!user){if(action==='like')guestLikes.add(key);else guestLikes.delete(key)}
+   updateEngagementDisplay(type,id,row||{},action==='like');
+   toast(action==='like'?'لایک ثبت شد':'لایک برداشته شد',action==='like'?'ممنون از نظرت!':'لایک این محتوا لغو شد.','success');
+  }catch(err){
+   toast(action==='like'?'ثبت لایک ناموفق بود':'لغو لایک ناموفق بود',err.message||'دوباره تلاش کن.','error');
+  }finally{like.dataset.busy='0';like.disabled=false}
   return;
  }
  const a=e.target.closest('[data-link]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState({},'',routeUrl(a.getAttribute('data-link')));$('#mobile-menu').classList.remove('open');render()
