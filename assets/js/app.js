@@ -100,7 +100,24 @@ if(tab==='maintenance'){content='<div class="owner-card"><h2>حالت تعمیر
 if(tab==='tickets'){const r=await db.from('dk_tickets').select('id,user_id,subject,category,status,created_at').order('updated_at',{ascending:false}).limit(100);content='<div class="owner-card"><h2>درخواست‌های پشتیبانی</h2>'+(r.data||[]).map(t=>'<div class="owner-news-row"><div><strong>'+esc(t.subject)+'</strong><small>'+esc(t.category)+' · '+esc(t.status)+' · '+date(t.created_at)+'</small></div><div class="row-actions"><a class="btn" href="'+routeUrl('/ticket/'+t.id)+'" data-link="/ticket/'+t.id+'">مشاهده</a><select data-ticket-status="'+t.id+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="answered" '+(t.status==='answered'?'selected':'')+'>پاسخ داده شده</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></div></div>').join('')+'</div>'}
 return shellTitle('پنل مالک','کنترل و مدیریت بخش‌های مختلف دارک‌نایت.','OWNER CONTROL PANEL')+'<div class="owner-layout"><nav class="owner-nav">'+nav.map(x=>link(x[2],x[1],(tab===x[0]?'active':''))).join('')+'</nav><div class="owner-content">'+content+'</div></div>'}
 async function getSettings(){const r=await db.from('dk_site_settings').select('*').eq('id',true).maybeSingle();settings=r.data||{maintenance_enabled:false,announcement_active:false};if(r.error)console.warn('settings',r.error)}
-function drawAnnouncement(){const host=$('#announcement-host');if(!settings?.announcement_active||!settings?.announcement_text){host.innerHTML='';return}const txt=renderInline(settings.announcement_text);host.innerHTML='<div class="notice-banner '+(settings.announcement_direction==='ltr'?'ltr':'')+'"><strong class="notice-label">توجه: اطلاعیه از طرف مالک</strong><div class="notice-track"><span>'+txt+'</span><span>'+txt+'</span><span>'+txt+'</span><span>'+txt+'</span></div></div>'}
+function drawAnnouncement(){
+ const host=$('#announcement-host');
+ const active=!!(settings?.announcement_active&&settings?.announcement_text);
+ const signature=JSON.stringify([active,settings?.announcement_text||'',settings?.announcement_direction||'rtl']);
+ if(host.dataset.noticeSignature===signature)return;
+ const firstPageDraw=host.dataset.noticeInitialized!=='1';
+ host.dataset.noticeInitialized='1';
+ host.dataset.noticeSignature=signature;
+ if(!active){host.innerHTML='';return}
+ const txt=renderInline(settings.announcement_text);
+ host.innerHTML='<div class="notice-banner '+(settings.announcement_direction==='ltr'?'ltr':'')+(firstPageDraw?' initial-enter':'')+'"><strong class="notice-label">توجه: اطلاعیه از طرف مالک</strong><div class="notice-track"><span>'+txt+'</span><span>'+txt+'</span><span>'+txt+'</span><span>'+txt+'</span></div></div>';
+ const track=host.querySelector('.notice-track');
+ if(track){
+  const distance=track.scrollWidth/2;
+  const duration=Math.max(8,distance/45);
+  track.style.setProperty('--notice-duration',duration+'s');
+ }
+}
 function drawMaintenance(){const host=$('#maintenance-host');if(!settings?.maintenance_enabled||admin){host.innerHTML='';return}host.innerHTML='<div class="maintenance"><div class="maintenance-card"><span class="eyebrow">DARKKNIGHT STUDIO</span><h2>در حال تعمیرات</h2><p>'+esc(settings?.maintenance_message||'سایت در حال به‌روزرسانی است. لطفاً بعداً مراجعه کنید.')+'</p></div></div>'}
 async function refreshAuth(){const r=await db.auth.getSession();user=r.data.session?.user||null;admin=false;if(user){const a=await db.from('dk_site_admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!a.data}$('#account-link').textContent=user?'حساب من':'ورود';$('#account-link').href=routeUrl(user?'/profile':'/auth');$('#owner-menu-link').hidden=!admin;getSettings().then(()=>{drawAnnouncement();drawMaintenance()}).catch(err=>console.warn('settings init',err))}
 function bindPage(){const authForm=$('#auth-form');if(authForm){
