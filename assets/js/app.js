@@ -243,6 +243,7 @@ setInterval(async()=>{await getSettings();drawAnnouncement();drawMaintenance()},
   const row=Array.isArray(response.data)?response.data[0]:response.data;
   document.querySelectorAll('[data-engagement="'+type+':'+id+'"]').forEach(host=>{
    const count=host.querySelector('.engagement-like-count');if(count)count.textContent=engagementNumber(row?.likes_count);
+   const views=host.querySelector('.engagement-view-count');if(views)views.textContent=engagementNumber(row?.views_count);
    const button=host.querySelector('[data-engage="like"]');if(button){button.disabled=true;button.classList.add('is-liked');button.setAttribute('aria-pressed','true')}
   });
   toast(row?.accepted?'لایک ثبت شد':'این محتوا را قبلاً لایک کرده‌ای',row?.accepted?'ممنون از نظرت!':'برای هر حساب فقط یک لایک ثبت می‌شود.',row?.accepted?'success':'info');
