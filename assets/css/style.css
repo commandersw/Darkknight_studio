@@ -31,3 +31,49 @@
 @media(min-width:1200px){.app-shell{width:min(1280px,calc(100% - 72px))}.owner-layout{grid-template-columns:245px minmax(0,1fr);gap:22px}.owner-card{padding:24px}.news-grid,.cards-grid{gap:20px}}
 @media(min-width:761px) and (max-width:1050px){.app-shell{width:calc(100% - 44px)}.owner-layout{grid-template-columns:185px minmax(0,1fr);gap:12px}.owner-nav{padding:7px}.owner-nav a{padding:10px 8px;font-size:11px}.news-grid,.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-card{padding:16px}}
 @media(max-width:760px){.guide-grid{grid-template-columns:1fr}.rich-table{min-width:320px}.owner-content{width:100%}.owner-news-row{align-items:flex-start}.row-actions{justify-content:flex-end}}
+
+/* Projects */
+.projects-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.project-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface);transition:.22s}
+.project-card:hover{transform:translateY(-3px);border-color:#c5a36b66;box-shadow:var(--shadow)}
+.project-cover{display:block;width:100%;height:165px;object-fit:cover;background:var(--surface2)}
+.project-cover-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--accent);background:linear-gradient(135deg,var(--surface2),var(--surface3))}
+.project-cover-placeholder span{font:800 38px var(--en);letter-spacing:2px}
+.project-cover-placeholder small{font-size:10px;color:var(--muted)}
+.project-content{padding:16px}
+.project-badges{display:flex;gap:7px;flex-wrap:wrap}
+.project-pill{display:inline-flex;align-items:center;padding:4px 9px;border:1px solid var(--line);border-radius:99px;font-size:10px;color:var(--muted)}
+.project-pill.category{color:var(--accent);border-color:#c5a36b55}
+.project-pill.status-active{color:#58b88a;border-color:#58b88a55}
+.project-pill.status-soon{color:#d6a957;border-color:#d6a95755}
+.project-pill.status-inactive{color:var(--muted)}
+.project-content h3{font-size:16px;line-height:1.8;margin:12px 0 7px}
+.project-description{min-height:45px;color:var(--muted);font-size:11px;line-height:2;overflow-wrap:anywhere}
+.project-description p{margin:0 0 7px}
+.project-version{font-size:11px;color:var(--muted);margin:12px 0}
+.project-version b{color:var(--ink);font-family:var(--en)}
+.project-last-update{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding:11px 0;border-top:1px solid var(--line);font-size:10px}
+.project-last-update span,.project-last-update time{color:var(--muted)}
+.project-last-update strong{color:var(--accent);font-family:var(--en)}
+.project-read{display:inline-block;margin-top:10px;color:var(--accent);font-size:11px;font-weight:700}
+.project-detail{max-width:900px;margin:auto;padding:clamp(18px,4vw,30px);border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.project-detail-cover{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:12px;margin-bottom:20px}
+.project-detail-head h1{font-size:clamp(25px,5vw,38px);margin:12px 0 0}
+.project-detail-description{margin:22px 0;color:var(--ink);font-size:13px;line-height:2.3}
+.project-history{display:grid;gap:12px}
+.project-update{padding:17px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.project-update-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.project-update-head strong{color:var(--accent);font-family:var(--en);font-size:14px}
+.project-update-head time{font-size:10px;color:var(--muted)}
+.project-update-body{padding-top:12px;font-size:12px;line-height:2.2}
+.project-manage{padding:15px 0;border-bottom:1px solid var(--line)}
+.project-manage:last-child{border:0}
+.project-manage-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.project-manage-head strong{font-size:13px}
+.project-manage-head small{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+.project-update-form{display:grid;gap:11px;margin-top:13px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.project-update-form>strong{font-size:12px}
+.project-update-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.project-update-form .field textarea{min-height:85px}
+@media(max-width:760px){.projects-grid{grid-template-columns:1fr}.project-cover{height:190px}.project-manage-head{align-items:flex-start;flex-direction:column}.project-update-fields{grid-template-columns:1fr}}
+@media(min-width:761px) and (max-width:1050px){.projects-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
