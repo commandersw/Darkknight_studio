@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f7">
+  <meta name="description" content="وب‌سایت رسمی DarkKnight Studio؛ اخبار، پروژه‌ها و پشتیبانی.">
+  <title>DarkKnight Studio</title>
+  <link rel="icon" href="./assets/dk-icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="DarkKnight Studio home"><span class="brand-mark">DK</span><span class="brand-copy"><b>DarkKnight</b><small>STUDIO</small></span></a>
+  <div class="top-actions">
+    <button class="btn btn-primary" id="ticket-open">پشتیبانی</button>
+    <button class="btn btn-quiet" id="account-button">ورود</button>
+    <button class="menu-button" id="menu" aria-label="باز کردن منو" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+<div class="drawer-shade" id="drawer-shade"></div>
+<nav class="drawer" id="drawer" aria-label="منوی اصلی">
+  <div class="drawer-label">DARKKNIGHT STUDIO</div>
+  <a href="#home">خانه</a><a href="#news">اخبار</a><a href="#projects">پروژه‌ها</a><a href="#team" id="team-nav">اعضای تیم</a><a href="#about">درباره ما</a>
+  <button id="ticket-open-drawer">ارسال تیکت پشتیبانی</button>
+  <div id="admin-nav" hidden><div class="drawer-label">مدیریت</div><a href="#owner">پنل مالک</a></div>
+  <div class="drawer-foot">Official website · DarkKnight Studio</div>
+</nav>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-label"><span class="status-dot"></span> INDEPENDENT DIGITAL STUDIO</div>
+    <div class="hero-monogram" aria-hidden="true">DK</div>
+    <h1>DarkKnight <span>Studio</span></h1>
+    <p>ایده‌ها را به تجربه‌های دیجیتال تبدیل می‌کنیم.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="#news">آخرین اخبار</a><a class="btn" href="#projects">مشاهده پروژه‌ها</a></div>
+    <div class="hero-note">طراحی · توسعه · تجربه</div>
+  </section>
+
+  <section class="section" id="news">
+    <div class="section-heading"><span class="eyebrow">LATEST UPDATES</span><h2>اخبار استودیو</h2><p>آخرین اطلاعیه‌ها و اتفاقات رسمی دارکنایت</p></div>
+    <div class="news-wrap">
+      <article class="news-card">
+        <div class="news-topline"><span class="news-badge">اطلاعیه رسمی</span><span id="news-count">۰ / ۰</span></div>
+        <h3 id="news-title">در حال دریافت اخبار…</h3><p id="news-excerpt">لطفاً چند لحظه صبر کنید.</p>
+        <div class="news-bottom"><span class="news-time" id="news-time">—</span><span class="news-source">DARKKNIGHT / NEWS</span></div>
+      </article>
+      <div class="news-controls"><button class="round-control" id="news-prev" aria-label="خبر قبلی">→</button><span>حرکت بین خبرها</span><button class="round-control" id="news-next" aria-label="خبر بعدی">←</button></div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="section-heading"><span class="eyebrow">SELECTED WORK</span><h2>پروژه‌ها</h2><p>محصولات و تجربه‌هایی که در استودیو ساخته می‌شوند.</p></div>
+    <div class="grid" id="projects-grid"><p class="empty-note">در حال دریافت پروژه‌ها…</p></div>
+  </section>
+
+  <section class="section" id="team">
+    <div class="section-heading"><span class="eyebrow">THE PEOPLE</span><h2>اعضای تیم</h2><p>این بخش برای کاربران واردشده در دسترس است.</p></div>
+    <div class="grid" id="team-grid"><div class="access-card"><strong>این بخش مخصوص اعضای واردشده است</strong><p>برای مشاهده اعضای تیم، ابتدا وارد حساب کاربری خود شوید.</p><button class="btn btn-primary" id="team-login">ورود به حساب</button></div></div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="about-panel">
+      <div><span class="eyebrow">ABOUT THE STUDIO</span><h2>ساختن، ساده‌تر و بهتر.</h2><p>DarkKnight Studio یک استودیوی مستقل برای توسعه محصولات دیجیتال، ربات‌ها و تجربه‌های آنلاین است. این وب‌سایت مرجع رسمی اخبار، پروژه‌ها و ارتباط با تیم دارکنایت است.</p>
+        <div class="socials"><a href="https://ble.ir/darkknight_studio" target="_blank" rel="noopener">بله</a><a href="https://t.me/darkknight_studio" target="_blank" rel="noopener">تلگرام</a><a href="https://github.com/commandersw" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+      <div class="about-side"><span class="about-mark">DK</span><span>INDEPENDENT BY DESIGN</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="owner" hidden>
+    <div class="section-heading"><span class="eyebrow">CONTROL PANEL</span><h2>پنل مدیریت</h2><p>مدیریت اخبار و درخواست‌های پشتیبانی</p></div>
+    <div class="admin-panel">
+      <div class="admin-section"><h3>انتشار خبر جدید</h3><form id="admin-news-form" class="form-grid">
+        <div class="field"><label for="admin-news-title">عنوان خبر</label><input id="admin-news-title" required maxlength="160"></div>
+        <div class="field"><label for="admin-news-excerpt">خلاصه خبر</label><textarea id="admin-news-excerpt" rows="2"></textarea></div>
+        <div class="field"><label for="admin-news-body">متن کامل</label><textarea id="admin-news-body" rows="5"></textarea></div>
+        <label class="check-row"><input type="checkbox" id="admin-news-published" checked> انتشار فوری</label><button class="btn btn-primary" type="submit">ذخیره خبر</button>
+      </form></div>
+      <div class="admin-section"><h3>تیکت‌های کاربران</h3><button class="btn" id="admin-refresh-tickets" type="button">بارگذاری تیکت‌ها</button><div class="ticket-list" id="admin-ticket-list"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><div class="footer-brand">DK <span>DarkKnight Studio</span></div><p>تمام حقوق این وب‌سایت و محتوای رسمی آن متعلق به DarkKnight Studio است.</p><p>© <span id="year"></span> · <button class="text-button" id="footer-login">ورود به حساب</button> · <span id="auth-status">برای ارسال تیکت وارد حساب شوید</span> <button class="text-button" id="logout-button" hidden>خروج</button></p></footer>
+
+<div class="modal" id="auth-modal" aria-hidden="true"><div class="modal-panel"><div class="modal-head"><div><span class="eyebrow">YOUR ACCOUNT</span><h2 id="auth-title">ورود به حساب</h2></div><button class="close-btn" data-close="auth-modal" aria-label="بستن">×</button></div>
+<form id="auth-form" class="form-grid">
+  <div class="field"><label for="auth-username">نام کاربری</label><input id="auth-username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="مثلاً commander04"></div>
+  <div class="field"><label for="auth-password">رمز عبور</label><input id="auth-password" type="password" minlength="8" maxlength="128" required autocomplete="current-password" placeholder="حداقل ۸ کاراکتر"></div>
+  <button class="btn btn-primary" id="auth-submit" type="submit">ورود</button><button class="text-button" id="auth-switch" type="button">حساب نداری؟ ساخت حساب</button>
+  <p class="form-note">برای ساخت حساب فقط نام کاربری و رمز عبور لازم است. نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.</p>
+</form></div></div>
+
+<div class="modal" id="ticket-modal" aria-hidden="true"><div class="modal-panel modal-wide"><div class="modal-head"><div><span class="eyebrow">SUPPORT CENTER</span><h2>مرکز پشتیبانی</h2></div><button class="close-btn" data-close="ticket-modal" aria-label="بستن">×</button></div>
+<p class="form-note">برای ثبت تیکت و پیگیری پاسخ‌ها باید وارد حساب کاربری باشید.</p>
+<div class="ticket-layout"><div><form id="ticket-form" class="form-grid">
+  <div class="field"><label for="ticket-category">دسته‌بندی</label><select id="ticket-category"><option value="support">پشتیبانی عمومی</option><option value="report">گزارش مشکل</option><option value="suggestion">پیشنهاد</option><option value="business">همکاری</option><option value="other">سایر</option></select></div>
+  <div class="field"><label for="ticket-subject">موضوع</label><input id="ticket-subject" required minlength="3" maxlength="120" placeholder="موضوع تیکت"></div>
+  <div class="field"><label for="ticket-body">پیام</label><textarea id="ticket-body" required minlength="5" maxlength="5000" placeholder="توضیحاتت را بنویس…"></textarea></div>
+  <button class="btn btn-primary" type="submit">ثبت تیکت</button></form>
+  <div class="admin-section"><h3>تیکت‌های من</h3><div class="ticket-list" id="ticket-list">برای مشاهده وارد شو.</div></div></div>
+  <div id="conversation" class="conversation" hidden><div class="conversation-head"><strong id="conversation-title">گفتگو</strong><span id="conversation-status"></span></div><div class="message-list" id="message-list"></div><form id="reply-form" class="reply-form"><input id="reply-body" maxlength="5000" placeholder="پیام جدید…" required><button class="btn btn-primary" type="submit">ارسال</button></form></div>
+  <div id="conversation-empty" class="conversation conversation-empty">یک تیکت را انتخاب کن تا گفتگو باز شود.</div>
+</div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./assets/js/app.js"></script>
+</body></html>
