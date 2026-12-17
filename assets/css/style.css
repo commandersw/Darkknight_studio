@@ -109,3 +109,13 @@
 .dk-install-close:hover{background:var(--surface2);color:var(--ink)}
 @media(max-width:390px){.dk-install-promo{right:10px;bottom:10px;width:calc(100vw - 20px);gap:8px;padding:12px 9px}.dk-install-mark{width:34px;height:34px;flex-basis:34px}.dk-install-copy strong{font-size:10px}.dk-install-action{padding:0 8px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.dk-install-promo{transition:none}}
+
+/* Owner-managed advertisement card */
+.dk-ad-promo{position:fixed;z-index:75;right:18px;bottom:22px;width:min(390px,calc(100% - 36px));display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;padding:17px 17px 15px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:17px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 18px 55px #0008;backdrop-filter:blur(18px);opacity:0;transform:translate3d(calc(100% + 28px),0,0);transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+.dk-ad-promo.is-visible{opacity:1;transform:translate3d(0,0,0)}
+.dk-ad-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:12px;color:var(--accent);font:800 13px var(--en)}
+.dk-ad-copy{min-width:0;padding-inline-end:18px}.dk-ad-copy strong{display:block;color:var(--ink);font-size:13px;line-height:1.8;overflow-wrap:anywhere}.dk-ad-copy small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.dk-ad-close{position:absolute;top:7px;inset-inline-start:8px;width:25px;height:25px;border:0;border-radius:50%;background:var(--surface2);color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
+.dk-ad-action{grid-column:1/-1;width:100%;min-height:39px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#171717;font:700 12px var(--fa);cursor:pointer;transition:filter .2s,transform .2s}
+.dk-ad-action:hover{filter:brightness(1.08)}.dk-ad-action:active{transform:scale(.99)}.dk-ad-action:disabled{opacity:.7;cursor:wait}
+@media(max-width:520px){.dk-ad-promo{right:12px;bottom:14px;width:calc(100% - 24px);padding:15px}.dk-ad-copy strong{font-size:12px}}
