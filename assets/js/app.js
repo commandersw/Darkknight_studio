@@ -309,7 +309,7 @@ function setMobileMenu(open){
  $('#menu-button').setAttribute('aria-expanded',open?'true':'false');
 }
 $('#menu-button').onclick=()=>setMobileMenu(!mobileMenu.classList.contains('open'));
-mobileMenu.addEventListener('click',e=>{if(e.target===mobileMenu)setMobileMenu(false)});
+mobileMenu.addEventListener('click',e=>{if(e.target===mobileMenu||e.target.closest('.mobile-menu-close'))setMobileMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMobileMenu(false)});document.addEventListener('click',async e=>{
  const like=e.target.closest('[data-engage="like"]');
  if(like){
