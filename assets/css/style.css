@@ -111,8 +111,8 @@
 @media(prefers-reduced-motion:reduce){.dk-install-promo{transition:none}}
 
 /* Owner-managed advertisement card */
-.dk-ad-promo{position:fixed;z-index:75;right:18px;bottom:150px;width:min(390px,calc(100% - 36px));display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;padding:17px 17px 15px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:17px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 18px 55px #0008;backdrop-filter:blur(18px);opacity:0;transform-origin:right bottom;transform:translate3d(calc(100% + 36px),0,0) scale(.6);will-change:transform,opacity;transition:transform .72s cubic-bezier(.16,1,.3,1),opacity .5s ease}
-.dk-ad-promo.is-visible{opacity:1;transform:translate3d(0,0,0) scale(.6)}
+.dk-ad-promo{position:fixed;z-index:75;right:18px;bottom:150px;width:min(390px,calc(100% - 36px));display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;padding:17px 17px 15px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:17px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 18px 55px #0008;backdrop-filter:blur(18px);opacity:0;transform-origin:right bottom;transform:translate3d(calc(100% + 36px),0,0) scale(.8);will-change:transform,opacity;transition:transform .72s cubic-bezier(.16,1,.3,1),opacity .5s ease}
+.dk-ad-promo.is-visible{opacity:1;transform:translate3d(0,0,0) scale(.8)}
 .dk-ad-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:12px;color:var(--accent);font:800 13px var(--en)}
 .dk-ad-copy{min-width:0;padding-inline-end:18px}.dk-ad-copy strong{display:block;color:var(--ink);font-size:13px;line-height:1.8;overflow-wrap:anywhere}.dk-ad-copy small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
 .dk-ad-close{position:absolute;top:7px;inset-inline-start:8px;width:25px;height:25px;border:0;border-radius:50%;background:var(--surface2);color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
