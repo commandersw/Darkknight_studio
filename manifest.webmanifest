@@ -1,13 +1,39 @@
 {
+  "id": "./",
   "name": "DarkKnight Studio",
   "short_name": "DarkKnight",
-  "description": "وب‌سایت رسمی دارکنایت استودیو",
+  "description": "وب‌سایت رسمی دارکنایت استودیو؛ اخبار، پروژه‌ها و پشتیبانی.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8f7",
-  "theme_color": "#f7f8f7",
-  "icons": [{"src":"./assets/dk-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/dk-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/dk-icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/dk-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
