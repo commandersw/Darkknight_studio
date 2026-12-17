@@ -92,3 +92,20 @@
 .engagement-detail{margin:14px 0 20px;padding:12px 0;border-top:0;border-bottom:1px solid var(--line)}
 .engagement-like-count,.engagement-view-count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
 .project-content>.engagement-bar,.news-content>.engagement-bar{margin-top:14px}
+
+
+/* Minimal, compact app-install toast */
+.dk-install-promo{position:fixed;z-index:10000;right:16px;bottom:16px;width:min(355px,calc(100vw - 28px));min-height:78px;display:flex;align-items:center;gap:10px;padding:13px 12px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--surface) 96%,#000 4%);box-shadow:0 12px 38px rgba(0,0,0,.28),0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);direction:rtl;opacity:0;visibility:hidden;transform:translate3d(calc(100% + 28px),0,0);transition:transform .58s cubic-bezier(.2,.82,.2,1),opacity .35s ease,visibility .35s}
+.dk-install-promo.is-visible{opacity:1;visibility:visible;transform:translate3d(0,0,0)}
+.dk-install-promo.is-dismissed{display:none}
+.dk-install-mark{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 65%,var(--line));border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,var(--surface2));color:var(--accent);font:800 12px var(--en);letter-spacing:-.5px;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--accent) 5%,transparent)}
+.dk-install-copy{min-width:0;flex:1;display:grid;gap:3px;padding-inline:1px}
+.dk-install-copy strong{font-size:11px;line-height:1.65;color:var(--ink);font-weight:800}
+.dk-install-copy small,.dk-install-status{font-size:9px;line-height:1.55;color:var(--muted)}
+.dk-install-status:empty{display:none}
+.dk-install-action{flex:0 0 auto;min-height:34px;padding:0 10px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#171717;font:700 9px var(--fa);cursor:pointer;white-space:nowrap;transition:filter .2s,transform .2s}
+.dk-install-action:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.dk-install-close{position:absolute;top:3px;left:5px;width:21px;height:21px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font:18px/1 sans-serif;cursor:pointer}
+.dk-install-close:hover{background:var(--surface2);color:var(--ink)}
+@media(max-width:390px){.dk-install-promo{right:10px;bottom:10px;width:calc(100vw - 20px);gap:8px;padding:12px 9px}.dk-install-mark{width:34px;height:34px;flex-basis:34px}.dk-install-copy strong{font-size:10px}.dk-install-action{padding:0 8px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.dk-install-promo{transition:none}}

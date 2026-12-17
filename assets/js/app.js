@@ -293,4 +293,27 @@ setInterval(async()=>{await getSettings();drawAnnouncement();drawMaintenance()},
  const a=e.target.closest('[data-link]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState({},'',routeUrl(a.getAttribute('data-link')));$('#mobile-menu').classList.remove('open');render()
 });window.addEventListener('popstate',render);
 (async()=>{authReadyPromise=refreshAuth().catch(err=>{console.warn('auth init',err);user=null;admin=false});await render();if('serviceWorker'in navigator)navigator.serviceWorker.register(routeUrl('/sw.js')).catch(console.warn)})();
+
+/* Compact app-install invitation: shown once on each website visit. */
+let dkInstallPrompt=null;
+const dkIsStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true||document.referrer.startsWith('android-app://');
+const dkInstallCard=document.createElement('aside');
+dkInstallCard.className='dk-install-promo';
+dkInstallCard.id='dk-install-promo';
+dkInstallCard.setAttribute('role','region');
+dkInstallCard.setAttribute('aria-label','دریافت نسخه اپلیکیشن');
+dkInstallCard.innerHTML='<button class="dk-install-close" type="button" aria-label="بستن">×</button><span class="dk-install-mark" aria-hidden="true">DK</span><div class="dk-install-copy"><strong>نمی‌خوای نسخه اپلیکیشن رو نصب کنی؟</strong><small>دسترسی سریع‌تر به DarkKnight Studio</small><span class="dk-install-status" aria-live="polite"></span></div><button class="dk-install-action" type="button">دریافت نسخه اپلیکیشن</button>';
+document.body.appendChild(dkInstallCard);
+const dkDismissInstall=()=>{dkInstallCard.classList.remove('is-visible');dkInstallCard.classList.add('is-dismissed')};
+if(!dkIsStandalone())setTimeout(()=>{if(!dkIsStandalone())dkInstallCard.classList.add('is-visible')},420);
+dkInstallCard.querySelector('.dk-install-close').addEventListener('click',dkDismissInstall);
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();dkInstallPrompt=event;dkInstallCard.querySelector('.dk-install-status').textContent='آماده نصب'});
+window.addEventListener('appinstalled',()=>{dkInstallPrompt=null;dkDismissInstall()});
+dkInstallCard.querySelector('.dk-install-action').addEventListener('click',async()=>{
+ if(dkIsStandalone()){dkDismissInstall();return}
+ if(!dkInstallPrompt){dkInstallCard.querySelector('.dk-install-status').textContent='از منوی مرورگر، «افزودن به صفحه اصلی» را انتخاب کن.';return}
+ const promptEvent=dkInstallPrompt;dkInstallPrompt=null;
+ try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted')dkDismissInstall();else dkInstallCard.querySelector('.dk-install-status').textContent='هر زمان خواستی دوباره امتحان کن.'}
+ catch(error){dkInstallCard.querySelector('.dk-install-status').textContent='فعلاً نصب مستقیم در دسترس نیست.';console.warn('PWA install prompt',error)}
+});
 })();
