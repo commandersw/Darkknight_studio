@@ -320,10 +320,23 @@ dkInstallCard.className='dk-install-promo';
 dkInstallCard.id='dk-install-promo';
 dkInstallCard.setAttribute('role','region');
 dkInstallCard.setAttribute('aria-label','دریافت نسخه اپلیکیشن');
-dkInstallCard.innerHTML='<button class="dk-install-close" type="button" aria-label="بستن">×</button><span class="dk-install-mark" aria-hidden="true">DK</span><div class="dk-install-copy"><strong>نمی‌خوای نسخه اپلیکیشن رو نصب کنی؟</strong><small>دسترسی سریع‌تر به DarkKnight Studio</small><span class="dk-install-status" aria-live="polite"></span></div><button class="dk-install-action" type="button">دریافت نسخه اپلیکیشن</button>';
+dkInstallCard.innerHTML='<button class="dk-install-close" type="button" aria-label="بستن">×</button><span class="dk-install-mark" aria-hidden="true">DK</span><div class="dk-install-copy"><strong>نمی‌خوای نسخه اپلیکیشن رو نصب کنی؟</strong><small>دسترسی سریع‌تر به DarkKnight Studio</small><span class="dk-install-status" aria-live="polite"></span></div><div class="dk-install-progress" aria-hidden="true"><span></span></div><button class="dk-install-action" type="button">دریافت نسخه اپلیکیشن</button>';
 document.body.appendChild(dkInstallCard);
-const dkDismissInstall=()=>{dkInstallCard.classList.remove('is-visible');dkInstallCard.classList.add('is-dismissed')};
-if(!dkIsStandalone())setTimeout(()=>{if(!dkIsStandalone())dkInstallCard.classList.add('is-visible')},420);
+let dkInstallDismissed=false,dkInstallAutoClose=null,dkInstallExitTimer=null;
+const dkDismissInstall=()=>{
+ if(dkInstallDismissed)return;
+ dkInstallDismissed=true;
+ clearTimeout(dkInstallAutoClose);
+ dkInstallCard.classList.remove('is-visible');
+ dkInstallCard.classList.add('is-exiting');
+ clearTimeout(dkInstallExitTimer);
+ dkInstallExitTimer=setTimeout(()=>dkInstallCard.classList.add('is-dismissed'),760);
+};
+if(!dkIsStandalone())setTimeout(()=>{
+ if(dkIsStandalone()||dkInstallDismissed)return;
+ dkInstallCard.classList.add('is-visible');
+ dkInstallAutoClose=setTimeout(dkDismissInstall,10000);
+},420);
 dkInstallCard.querySelector('.dk-install-close').addEventListener('click',dkDismissInstall);
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();dkInstallPrompt=event;dkInstallCard.querySelector('.dk-install-status').textContent='آماده نصب'});
 window.addEventListener('appinstalled',()=>{dkInstallPrompt=null;dkDismissInstall()});
