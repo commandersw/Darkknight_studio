@@ -302,7 +302,15 @@ const mf=$('#maintenance-form');if(mf)mf.onsubmit=async e=>{e.preventDefault();c
 document.querySelectorAll('[data-ticket-status]').forEach(s=>s.onchange=async()=>{const r=await db.from('dk_tickets').update({status:s.value,updated_at:new Date().toISOString()}).eq('id',s.dataset.ticketStatus);if(r.error)toast('تغییر وضعیت تیکت ناموفق بود',r.error.message,'error');else toast('وضعیت تیکت تغییر کرد')})
 }
 async function render(){await authReadyPromise;const p=pathNow();document.title=(p==='/'?'خانه':p.startsWith('/owner')?'پنل مالک':p.startsWith('/projects')?'پروژه‌ها':p.startsWith('/news')?'اخبار':'دارک‌نایت')+' | DarkKnight Studio';document.querySelectorAll('.desktop-nav a').forEach(a=>a.classList.toggle('active',a.dataset.link===(p.startsWith('/news')?'/news':p.startsWith('/projects')?'/projects':p.startsWith('/ticket')?'/ticket':p==='/') ));app.innerHTML='<div class="loading-state"><span class="loader"></span><p>در حال بارگذاری…</p></div>';try{let out;if(p==='/')out=await renderHome();else if(p==='/news')out=await renderNews();else if(p.startsWith('/news/'))out=await renderArticle(p.split('/')[2]);else if(p==='/projects')out=await renderProjects();else if(p.startsWith('/projects/'))out=await renderProjectDetail(p.split('/')[2]);else if(p==='/auth')out=await renderAuth();else if(p==='/profile')out=await renderProfile();else if(p==='/ticket')out=await renderTickets();else if(p==='/ticket/create')out=await renderCreateTicket();else if(p.startsWith('/ticket/'))out=await renderTicketDetail(p.split('/')[2]);else if(p==='/owner'||p.startsWith('/owner/'))out=await renderOwner();else out=shellTitle('صفحه پیدا نشد','آدرسی که وارد کرده‌ای وجود ندارد.','404')+link('/','بازگشت به صفحه اصلی','btn btn-primary');app.innerHTML=out;bindPage()}catch(err){console.error(err);const detail=err?.code==='42501'?'دسترسی خواندن اطلاعات در پایگاه داده تنظیم نشده است. لطفاً تنظیمات دسترسی را بررسی کن.':(err?.message||'ارتباط با سرویس اطلاعات برقرار نشد.');app.innerHTML=shellTitle('خطا در دریافت اطلاعات',detail,'ERROR')+'<button class="btn" id="retry">تلاش دوباره</button>';$('#retry').onclick=render}}
-setInterval(async()=>{await getSettings();drawAnnouncement();drawAdvertisement();drawMaintenance()},15000);$('#theme-toggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');setTheme(localStorage.getItem('dk-theme')||'dark');$('#year').textContent=new Date().getFullYear();$('#menu-button').onclick=()=>$('#mobile-menu').classList.toggle('open');document.addEventListener('click',async e=>{
+setInterval(async()=>{await getSettings();drawAnnouncement();drawAdvertisement();drawMaintenance()},15000);$('#theme-toggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');setTheme(localStorage.getItem('dk-theme')||'dark');$('#year').textContent=new Date().getFullYear();const mobileMenu=$('#mobile-menu');
+function setMobileMenu(open){
+ mobileMenu.classList.toggle('open',open);
+ document.body.classList.toggle('menu-open',open);
+ $('#menu-button').setAttribute('aria-expanded',open?'true':'false');
+}
+$('#menu-button').onclick=()=>setMobileMenu(!mobileMenu.classList.contains('open'));
+mobileMenu.addEventListener('click',e=>{if(e.target===mobileMenu)setMobileMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMobileMenu(false)});document.addEventListener('click',async e=>{
  const like=e.target.closest('[data-engage="like"]');
  if(like){
   e.preventDefault();if(like.disabled||like.dataset.busy==='1')return;
@@ -326,7 +334,7 @@ setInterval(async()=>{await getSettings();drawAnnouncement();drawAdvertisement()
   }finally{like.dataset.busy='0';like.disabled=false}
   return;
  }
- const a=e.target.closest('[data-link]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState({},'',routeUrl(a.getAttribute('data-link')));$('#mobile-menu').classList.remove('open');render()
+ const a=e.target.closest('[data-link]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState({},'',routeUrl(a.getAttribute('data-link')));setMobileMenu(false);render()
 });window.addEventListener('popstate',render);
 (async()=>{authReadyPromise=refreshAuth().catch(err=>{console.warn('auth init',err);user=null;admin=false});await render();if('serviceWorker'in navigator)navigator.serviceWorker.register(routeUrl('/sw.js')).catch(console.warn)})();
 
