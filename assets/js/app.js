@@ -225,7 +225,7 @@ function drawAnnouncement(){
 let adShown=false;
 function drawAdvertisement(){
  const host=$('#ad-host');
- if(!host||adShown||!settings?.ad_active||!settings?.ad_text||!settings?.ad_button_text||!/^https?:\\/\\//i.test(settings?.ad_url||''))return;
+ if(!host||adShown||!settings?.ad_active||!settings?.ad_text||!settings?.ad_button_text||!/^https?:\/\//i.test(settings?.ad_url||''))return;
  adShown=true;
  host.innerHTML='<aside class="dk-ad-promo" role="dialog" aria-label="تبلیغ"><button class="dk-ad-close" type="button" aria-label="بستن">×</button><span class="dk-ad-mark" aria-hidden="true">DK</span><div class="dk-ad-copy"><strong>'+esc(settings.ad_text)+'</strong><small>پیشنهاد ویژه از DarkKnight Studio</small></div><button class="dk-ad-action" type="button">'+esc(settings.ad_button_text)+'</button></aside>';
  const card=host.querySelector('.dk-ad-promo');
