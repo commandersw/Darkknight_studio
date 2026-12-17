@@ -5,7 +5,7 @@ const SUPABASE_KEY='sb_publishable_oCm-RjwuJvN2fEmLITk9BQ_LCMb3pIt';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const BASE=location.pathname.startsWith('/Darkknight_studio')?'/Darkknight_studio':'';
 const $=s=>document.querySelector(s), app=$('#app');
-let user=null,admin=false,settings=null,newsCache=[],toastTimer=null,authReadyPromise=Promise.resolve(),authReturnTo='/profile',cardViewObserver=null;
+let user=null,admin=false,settings=null,newsCache=[],toastTimer=null,authReadyPromise=Promise.resolve(),authReturnTo='/profile',cardViewObserver=null,scrollRevealObserver=null;
 const fa=new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -101,6 +101,24 @@ function updateEngagementDisplay(type,id,stats={},likedState){
    if(button){button.disabled=false;button.classList.toggle('is-liked',likedState);button.setAttribute('aria-pressed',likedState?'true':'false')}
   }
  });
+}
+function observeScrollReveal(){
+ if(scrollRevealObserver)scrollRevealObserver.disconnect();
+ const targets=Array.from(app.children);
+ if(!targets.length)return;
+ if(!('IntersectionObserver' in window)){
+  targets.forEach(target=>target.classList.add('is-revealed'));
+  return;
+ }
+ targets.forEach(target=>target.classList.add('dk-scroll-reveal'));
+ scrollRevealObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   entry.target.classList.add('is-revealed');
+   scrollRevealObserver.unobserve(entry.target);
+  }
+ },{threshold:0.08,rootMargin:'0px 0px -35px 0px'});
+ targets.forEach(target=>scrollRevealObserver.observe(target));
 }
 function observeContentCards(){
  if(cardViewObserver)cardViewObserver.disconnect();
@@ -240,7 +258,7 @@ function drawAdvertisement(){
 }
 function drawMaintenance(){const host=$('#maintenance-host');if(!settings?.maintenance_enabled||admin){host.innerHTML='';return}host.innerHTML='<div class="maintenance"><div class="maintenance-card"><span class="eyebrow">DARKKNIGHT STUDIO</span><h2>در حال تعمیرات</h2><p>'+esc(settings?.maintenance_message||'سایت در حال به‌روزرسانی است. لطفاً بعداً مراجعه کنید.')+'</p></div></div>'}
 async function refreshAuth(){const r=await db.auth.getSession();user=r.data.session?.user||null;admin=false;if(user){const a=await db.from('dk_site_admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!a.data}$('#account-link').textContent=user?'حساب من':'ورود';$('#account-link').href=routeUrl(user?'/profile':'/auth');$('#owner-menu-link').hidden=!admin;getSettings().then(()=>{drawAnnouncement();drawAdvertisement();drawMaintenance()}).catch(err=>console.warn('settings init',err))}
-function bindPage(){observeContentCards();const authForm=$('#auth-form');if(authForm){
+function bindPage(){observeScrollReveal();observeContentCards();const authForm=$('#auth-form');if(authForm){
  const currentMode=()=>authForm.dataset.mode==='signup'?'signup':'login';
  const switchButton=$('#auth-switch');
  switchButton.onclick=()=>{
@@ -335,7 +353,7 @@ const dkDismissInstall=()=>{
 if(!dkIsStandalone())setTimeout(()=>{
  if(dkIsStandalone()||dkInstallDismissed)return;
  dkInstallCard.classList.add('is-visible');
- dkInstallAutoClose=setTimeout(dkDismissInstall,10000);
+ dkInstallAutoClose=setTimeout(dkDismissInstall,7000);
 },420);
 dkInstallCard.querySelector('.dk-install-close').addEventListener('click',dkDismissInstall);
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();dkInstallPrompt=event;dkInstallCard.querySelector('.dk-install-status').textContent='آماده نصب'});
