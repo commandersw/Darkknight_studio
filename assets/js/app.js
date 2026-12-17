@@ -236,7 +236,7 @@ function drawAdvertisement(){
   try{const tracked=await db.from('dk_ad_clicks').insert({});if(tracked.error)console.warn('ad click tracking',tracked.error)}
   finally{window.location.assign(destination)}
  });
- requestAnimationFrame(()=>card.classList.add('is-visible'));
+ void card.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add('is-visible')));
 }
 function drawMaintenance(){const host=$('#maintenance-host');if(!settings?.maintenance_enabled||admin){host.innerHTML='';return}host.innerHTML='<div class="maintenance"><div class="maintenance-card"><span class="eyebrow">DARKKNIGHT STUDIO</span><h2>در حال تعمیرات</h2><p>'+esc(settings?.maintenance_message||'سایت در حال به‌روزرسانی است. لطفاً بعداً مراجعه کنید.')+'</p></div></div>'}
 async function refreshAuth(){const r=await db.auth.getSession();user=r.data.session?.user||null;admin=false;if(user){const a=await db.from('dk_site_admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!a.data}$('#account-link').textContent=user?'حساب من':'ورود';$('#account-link').href=routeUrl(user?'/profile':'/auth');$('#owner-menu-link').hidden=!admin;getSettings().then(()=>{drawAnnouncement();drawAdvertisement();drawMaintenance()}).catch(err=>console.warn('settings init',err))}
